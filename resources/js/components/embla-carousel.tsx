@@ -19,6 +19,7 @@ type CarouselProps = {
 	orientation?: "horizontal" | "vertical";
 	setApi?: (api: CarouselApi) => void;
 	autoplay?: boolean;
+	onSlideChange?: (index: number) => void;
 };
 
 const AUTOPLAY_DELAY_MS = 5000;
@@ -51,6 +52,7 @@ function Carousel({
 	setApi,
 	plugins,
 	autoplay = false,
+	onSlideChange,
 	className,
 	children,
 	...props
@@ -107,6 +109,17 @@ function Carousel({
 			api?.off("select", onSelect);
 		};
 	}, [api, onSelect]);
+
+	React.useEffect(() => {
+		if (!api || !onSlideChange) return;
+
+		const handleSlideChange = () => onSlideChange(api.selectedScrollSnap());
+		api.on("select", handleSlideChange);
+
+		return () => {
+			api.off("select", handleSlideChange);
+		};
+	}, [api, onSlideChange]);
 
 	React.useEffect(() => {
 		if (!api || !autoplay) return;
@@ -234,7 +247,7 @@ function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
 	const { orientation } = useCarousel();
 
 	return (
-		// biome-ignore lint/a11y/useSemanticElements: need.a div here
+		// biome-ignore lint/a11y/useSemanticElements: need a div here
 		<div
 			role="group"
 			aria-roledescription="slide"

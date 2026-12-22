@@ -1,8 +1,9 @@
-import { Fragment, useMemo } from "react";
+import { Fragment, useMemo, useState } from "react";
 
 import Humidity from "@meteocons/svg/fill/humidity.svg";
 import Thermometer from "@meteocons/svg/fill/thermometer.svg";
-import { Card, cn, Separator } from "shanty-ui";
+import { AnimatePresence, motion } from "motion/react";
+import { Card, cn } from "shanty-ui";
 
 import {
 	Carousel,
@@ -38,13 +39,38 @@ function ComfortCard({ className }: { className?: string }) {
 			.sort((a, b) => a.room.name.localeCompare(b.room.name));
 	}, [climateSensorsMap, roomsMap]);
 
+	const [visibleViewModel, setVisibleViewModel] = useState<RoomViewModel | null>(
+		null,
+	);
+
+	const displayedViewModel = visibleViewModel ?? viewModels[0];
+
 	return (
 		<Card className={className}>
 			<Card.Header
 				title={
-					<>
-						<img src="/images/comfort_small.png" alt="Confort" /> Confort
-					</>
+					<div className="flex w-full justify-between gap-4 items-center">
+						<div className="flex items-center gap-2">
+							<img src="/images/comfort_small.png" alt="Confort" /> Confort
+						</div>
+
+						<div className="grid justify-items-end text-shadow-none text-foreground font-normal">
+							<AnimatePresence initial={false}>
+								{displayedViewModel && (
+									<motion.div
+										key={displayedViewModel.room.id}
+										className="col-start-1 row-start-1"
+										initial={{ opacity: 0, y: 8 }}
+										animate={{ opacity: 1, y: 0 }}
+										exit={{ opacity: 0, y: -8 }}
+										transition={{ duration: 0.3, ease: "easeOut" }}
+									>
+										{displayedViewModel.room.name}
+									</motion.div>
+								)}
+							</AnimatePresence>
+						</div>
+					</div>
 				}
 			/>
 			<Card.Body className="px-0!">
@@ -53,6 +79,9 @@ function ComfortCard({ className }: { className?: string }) {
 						loop: true,
 					}}
 					autoplay
+					onSlideChange={(slideIndex) => {
+						setVisibleViewModel(viewModels[slideIndex] ?? viewModels[0]);
+					}}
 				>
 					<CarouselContent>
 						{viewModels.map((vm) => (
@@ -73,7 +102,6 @@ function ComfortCard({ className }: { className?: string }) {
 function RoomItem({ vm }: { vm: RoomViewModel }) {
 	return (
 		<div className="@container space-y-2">
-			<div className="text-center">{vm.room.name}</div>
 			<div>
 				{vm.sensors.map((sensor) => (
 					<Fragment key={sensor.id}>
@@ -82,7 +110,7 @@ function RoomItem({ vm }: { vm: RoomViewModel }) {
 								<div className="flex items-center justify-center gap-x-1 flex-1">
 									<Meteocon src={Thermometer} alt="Thermometer" className="size-8" />
 									<span
-										className={cn("text-metric text-lg @md:text-2xl font-semibold", {
+										className={cn("text-metric text-2xl @md:text-2xl font-semibold", {
 											"text-temperature-excessive": +(sensor.thermometer.value ?? 0) >= 26,
 											"text-temperature-low": +(sensor.thermometer.value ?? 0) <= 17,
 										})}
@@ -97,35 +125,36 @@ function RoomItem({ vm }: { vm: RoomViewModel }) {
 									</span>
 								</div>
 							)}
-							{sensor.thermometer && sensor.hygrometer && (
-								<Separator orientation="vertical" className="bg-border h-8" />
-							)}
-							{sensor.hygrometer && (
-								<div className="flex items-center justify-center text-sm flex-1">
-									<Meteocon src={Humidity} alt="Humidity" className="size-8" />
-									<span className="text-metric text-lg @md:text-2xl font-semibold">
-										<RollingNumber
-											number={+(sensor.hygrometer.value ?? 0)}
-											formatter={(value) => value.toFixed(1).toString()}
-										/>
-									</span>
-									<span className="text-muted">
-										&nbsp;{sensor.hygrometer.unit as string}
-									</span>
-								</div>
-							)}
 						</div>
-						{sensor.barometer && (
-							<div className="flex justify-center items-baseline">
-								<span className="text-metric text-sm @md:text-lg font-semibold">
-									<RollingNumber
-										number={+(sensor.barometer.value ?? 0)}
-										formatter={(value) => value.toFixed(0).toString()}
-									/>
-								</span>
-								<span className="text-muted text-xs @md:text-sm">
-									&nbsp;{sensor.barometer.unit as string}
-								</span>
+						{(sensor.barometer || sensor.hygrometer) && (
+							<div className="flex justify-around items-center ">
+								{sensor.hygrometer && (
+									<div className="flex items-center justify-center text-sm">
+										<Meteocon src={Humidity} alt="Humidity" className="size-4" />
+										<span className="text-metric text-sm @md:text-lg font-semibold">
+											<RollingNumber
+												number={+(sensor.hygrometer.value ?? 0)}
+												formatter={(value) => value.toFixed(1).toString()}
+											/>
+										</span>
+										<span className="text-muted">
+											&nbsp;{sensor.hygrometer.unit as string}
+										</span>
+									</div>
+								)}
+								{sensor.barometer && (
+									<div className="flex justify-center items-baseline">
+										<span className="text-metric text-sm @md:text-lg font-semibold">
+											<RollingNumber
+												number={+(sensor.barometer.value ?? 0)}
+												formatter={(value) => value.toFixed(0).toString()}
+											/>
+										</span>
+										<span className="text-muted text-xs @md:text-sm">
+											&nbsp;{sensor.barometer.unit as string}
+										</span>
+									</div>
+								)}
 							</div>
 						)}
 					</Fragment>

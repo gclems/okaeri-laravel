@@ -71,7 +71,7 @@ function WeatherCard() {
 						</div>
 					</div>
 					{weatherForecast.alert && weatherForecast.alert.level !== "Vert" && (
-						<motion.ul className="space-y-0.5 mt-4 px-8">
+						<motion.ul className="gap-0.5 mt-4 px-8 flex flex-row-reverse flex-wrap">
 							{Object.entries(weatherForecast.alert.risks)
 								.filter(([_, level]) => level !== "Vert")
 								.map(([risk, level]) => (
@@ -90,7 +90,6 @@ function WeatherCard() {
 											},
 										)}
 									>
-										<div className="text-xs">Vigilance {level}</div>
 										<div className="text-base font-bold">{risk}</div>
 									</li>
 								))}

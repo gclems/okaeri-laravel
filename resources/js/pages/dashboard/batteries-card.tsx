@@ -15,6 +15,7 @@ import { clamp } from "@/helpers/numbers";
 import type {
 	Car,
 	ClimateSensor,
+	DoorLock,
 	LightBulb,
 	SwitchDevice,
 } from "@/types/projections";
@@ -24,19 +25,26 @@ function BatteriesCard() {
 	const climateSensorsMap = useDomoStore((state) => state.climateSensorsMap);
 	const carsMap = useDomoStore((state) => state.carsMap);
 	const switchesMap = useDomoStore((state) => state.switchesMap);
+	const doorLocksMap = useDomoStore((state) => state.doorLocksMap);
 	const domoRoomsMap = useDomoStore((state) => state.domoRoomsMap);
 
-	const devicesWithBattery: (LightBulb | Car | ClimateSensor | SwitchDevice)[] =
-		useMemo(() => {
-			return [
-				...Array.from(lightsMap.values()),
-				...Array.from(climateSensorsMap.values()),
-				...Array.from(carsMap.values()),
-				...Array.from(switchesMap.values()),
-			]
-				.filter((device) => !!device.battery && (device.battery.value ?? 0) <= 20)
-				.sort((a, b) => (a.battery?.value ?? 0) - (b.battery?.value ?? 0));
-		}, [lightsMap, climateSensorsMap, carsMap, switchesMap]);
+	const devicesWithBattery: (
+		| LightBulb
+		| Car
+		| ClimateSensor
+		| SwitchDevice
+		| DoorLock
+	)[] = useMemo(() => {
+		return [
+			...Array.from(lightsMap.values()),
+			...Array.from(climateSensorsMap.values()),
+			...Array.from(carsMap.values()),
+			...Array.from(switchesMap.values()),
+			...Array.from(doorLocksMap.values()),
+		]
+			.filter((device) => !!device.battery && (device.battery.value ?? 0) <= 20)
+			.sort((a, b) => (a.battery?.value ?? 0) - (b.battery?.value ?? 0));
+	}, [lightsMap, climateSensorsMap, carsMap, switchesMap, doorLocksMap]);
 
 	if (devicesWithBattery.length === 0) return null;
 

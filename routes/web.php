@@ -9,6 +9,7 @@ use App\Http\Controllers\DomoEntityEventsController;
 use App\Http\Controllers\DomoEntityStatesController;
 use App\Http\Controllers\DomoInputsController;
 use App\Http\Controllers\DomoRoomsController;
+use App\Http\Controllers\DoorLocksController;
 use App\Http\Controllers\HomeArchitectController;
 use App\Http\Controllers\LightingController;
 use App\Http\Controllers\SunPhasesController;
@@ -32,6 +33,8 @@ Route::post('lighting/rooms/toggle', [LightingController::class, 'toggleRooms'])
 Route::post('lighting/{entity}/toggle', [LightingController::class, 'toggleLight'])->name('lighting.toggleLight');
 Route::post('lighting/toggle', [LightingController::class, 'toggle'])->name('lighting.toggle');
 Route::post('lighting/color', [LightingController::class, 'changeLightBulbColor'])->name('lighting.changeLightBulbColor');
+
+Route::post('door-locks/{entity}/state', [DoorLocksController::class, 'changeState'])->name('door-locks.changeState');
 
 // Inertia routes
 Route::get('/', [DashboardController::class, 'index'])->name('home');

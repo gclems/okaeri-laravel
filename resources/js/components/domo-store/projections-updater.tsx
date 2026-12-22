@@ -8,6 +8,7 @@ import { UpdateMode, useDomoStore } from "@/features/domo/domo-store";
 import type {
 	Car,
 	ClimateSensor,
+	DoorLock,
 	ElectricityMeter,
 	LightBulb,
 	SwitchDevice,
@@ -21,6 +22,7 @@ type ProjectionsApiResponse = {
 	switches: SwitchDevice[];
 	weatherForecasts: WeatherForecast[];
 	electricityMeters: ElectricityMeter[];
+	doorLocks: DoorLock[];
 };
 
 // spatie/typescript-transformer flattens each Device subclass independently,
@@ -32,7 +34,8 @@ type AnyDevice =
 	| (Omit<Car, "type"> & { type: "car" })
 	| (Omit<SwitchDevice, "type"> & { type: "switch" })
 	| (Omit<WeatherForecast, "type"> & { type: "weather_forecast" })
-	| (Omit<ElectricityMeter, "type"> & { type: "electricity_meter" });
+	| (Omit<ElectricityMeter, "type"> & { type: "electricity_meter" })
+	| (Omit<DoorLock, "type"> & { type: "door_lock" });
 
 function ProjectionsUpdater() {
 	const updateLights = useDomoStore((state) => state.updateLights);
@@ -47,6 +50,7 @@ function ProjectionsUpdater() {
 	const updateElectricityMeters = useDomoStore(
 		(state) => state.updateElectricityMeters,
 	);
+	const updateDoorLocks = useDomoStore((state) => state.updateDoorLocks);
 	const { get } = useHttp<ProjectionsApiResponse>();
 
 	const update = useCallback(() => {
@@ -59,6 +63,7 @@ function ProjectionsUpdater() {
 					switches,
 					weatherForecasts,
 					electricityMeters,
+					doorLocks,
 				} = projections as ProjectionsApiResponse;
 
 				updateLights(lights, UpdateMode.Replace);
@@ -67,6 +72,7 @@ function ProjectionsUpdater() {
 				updateSwitches(switches, UpdateMode.Replace);
 				updateWeatherForecasts(weatherForecasts, UpdateMode.Replace);
 				updateElectricityMeters(electricityMeters, UpdateMode.Replace);
+				updateDoorLocks(doorLocks, UpdateMode.Replace);
 			},
 		});
 	}, [
@@ -77,6 +83,7 @@ function ProjectionsUpdater() {
 		updateSwitches,
 		updateWeatherForecasts,
 		updateElectricityMeters,
+		updateDoorLocks,
 	]);
 
 	useEchoPublic(
@@ -101,6 +108,9 @@ function ProjectionsUpdater() {
 					break;
 				case "electricity_meter":
 					updateElectricityMeters([device], UpdateMode.Merge);
+					break;
+				case "door_lock":
+					updateDoorLocks([device], UpdateMode.Merge);
 					break;
 			}
 		},

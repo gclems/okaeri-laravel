@@ -61,11 +61,21 @@ readonly type: DeviceType,
 readonly roomId: number | null,
 readonly battery: Battery | null,
 };
-export type DeviceType = 'light_bulb' | 'climate_sensor' | 'car' | 'switch' | 'weather_forecast' | 'electricity_meter';
+export type DeviceType = 'light_bulb' | 'climate_sensor' | 'car' | 'switch' | 'weather_forecast' | 'electricity_meter' | 'door_lock';
 export type Distance = {
 readonly value: number | null,
 readonly unit: string | null,
 readonly id: number,
+};
+export type DoorLock = {
+readonly lock: LockState,
+readonly isRemotelyControllable: boolean,
+readonly id: number,
+readonly name: string,
+readonly isActive: boolean,
+readonly type: DeviceType,
+readonly roomId: number | null,
+readonly battery: Battery | null,
 };
 export type ElectricMeasurement = {
 readonly value: number | null,
@@ -129,6 +139,12 @@ readonly brightness: number | null,
 readonly rgb: string | null,
 readonly id: number,
 };
+export type LockState = {
+readonly status: LockStatus,
+readonly changedBy: string | null,
+readonly id: number,
+};
+export type LockStatus = 'locked' | 'locking' | 'unlocked' | 'unlocking' | 'open' | 'opening' | 'jammed' | 'unknown';
 export type Percentage = {
 readonly unit: string,
 readonly value: number | null,

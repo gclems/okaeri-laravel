@@ -18,6 +18,7 @@ final class GeneralDeviceResolver implements DeviceResolver
         HueSmartButtonResolver $smartButtonResolver,
         MeteoFranceWeatherForecastResolver $weatherForecastResolver,
         ZLinkyResolver $zLinkyResolver,
+        AqaraSmartLockResolver $aqaraSmartLockResolver,
     ) {
         $this->resolvers = [
             $climateSensorResolver,
@@ -27,6 +28,7 @@ final class GeneralDeviceResolver implements DeviceResolver
             $smartButtonResolver,
             $weatherForecastResolver,
             $zLinkyResolver,
+            $aqaraSmartLockResolver,
         ];
     }
 

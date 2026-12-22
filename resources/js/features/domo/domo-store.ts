@@ -13,6 +13,7 @@ import type {
 import type {
 	Car,
 	ClimateSensor,
+	DoorLock,
 	ElectricityMeter,
 	LightBulb,
 	SwitchDevice,
@@ -41,6 +42,7 @@ type DomoStore = {
 	switchesMap: Map<number, SwitchDevice>;
 	weatherForecastsMap: Map<number, WeatherForecast>;
 	electricityMetersMap: Map<number, ElectricityMeter>;
+	doorLocksMap: Map<number, DoorLock>;
 	tracesMap: Map<number, DomoEntityEvent>;
 
 	updateDomoRooms: (domoRooms: DomoRoom[], mode: UpdateMode) => void;
@@ -72,6 +74,7 @@ type DomoStore = {
 		electricityMeters: ElectricityMeter[],
 		mode: UpdateMode,
 	) => void;
+	updateDoorLocks: (doorLocks: DoorLock[], mode: UpdateMode) => void;
 	updateTraces: (traces: DomoEntityEvent[], mode: UpdateMode) => void;
 };
 
@@ -111,6 +114,7 @@ const useDomoStore = create<DomoStore>((set) => ({
 	switchesMap: new Map<number, SwitchDevice>(),
 	weatherForecastsMap: new Map<number, WeatherForecast>(),
 	electricityMetersMap: new Map<number, ElectricityMeter>(),
+	doorLocksMap: new Map<number, DoorLock>(),
 	tracesMap: new Map<number, DomoEntityEvent>(),
 
 	updateDomoRooms: (domoRooms: DomoRoom[], mode: UpdateMode) =>
@@ -293,6 +297,16 @@ const useDomoStore = create<DomoStore>((set) => ({
 				electricityMeters,
 				mode,
 				(electricityMeter) => electricityMeter.id,
+			),
+		})),
+
+	updateDoorLocks: (doorLocks: DoorLock[], mode: UpdateMode) =>
+		set(() => ({
+			doorLocksMap: updateMapFromArray(
+				useDomoStore.getState().doorLocksMap,
+				doorLocks,
+				mode,
+				(doorLock) => doorLock.id,
 			),
 		})),
 

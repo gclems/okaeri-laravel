@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Domains\Domo\Actions\GenerateDomoModelsAction;
 use App\Domains\Domo\Models\Devices\Car;
 use App\Domains\Domo\Models\Devices\ClimateSensor;
+use App\Domains\Domo\Models\Devices\DoorLock;
 use App\Domains\Domo\Models\Devices\ElectricityMeter;
 use App\Domains\Domo\Models\Devices\LightBulb;
 use App\Domains\Domo\Models\Devices\SwitchDevice;
@@ -25,8 +26,9 @@ class DomoController extends Controller
         $switches = [];
         $weatherForecasts = [];
         $electricityMeters = [];
+        $doorLocks = [];
 
-        $allProjections->each(function ($projection) use (&$lights, &$climateSensors, &$cars, &$switches, &$weatherForecasts, &$electricityMeters) {
+        $allProjections->each(function ($projection) use (&$lights, &$climateSensors, &$cars, &$switches, &$weatherForecasts, &$electricityMeters, &$doorLocks) {
             if ($projection instanceof LightBulb) {
                 $lights[] = $projection;
             }
@@ -50,6 +52,10 @@ class DomoController extends Controller
             if ($projection instanceof ElectricityMeter) {
                 $electricityMeters[] = $projection;
             }
+
+            if ($projection instanceof DoorLock) {
+                $doorLocks[] = $projection;
+            }
         });
 
         return response()->json([
@@ -59,6 +65,7 @@ class DomoController extends Controller
             'switches' => $switches,
             'weatherForecasts' => $weatherForecasts,
             'electricityMeters' => $electricityMeters,
+            'doorLocks' => $doorLocks,
         ], Response::HTTP_OK);
     }
 }

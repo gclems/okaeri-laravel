@@ -12,13 +12,13 @@ final class GenerateDomoDeviceProjectionFromStateAction
 
     public function execute(DomoEntityState $state): void
     {
-        $entity = $state->entity;
+        $device = $state->entity?->device;
 
-        if ($entity === null) {
+        if ($device === null || ! $this->generalResolver->supports($device)) {
             return;
         }
 
-        $projectedDevice = $this->generalResolver->resolve($entity->device);
+        $projectedDevice = $this->generalResolver->resolve($device);
 
         DeviceUpdated::dispatch($projectedDevice);
     }

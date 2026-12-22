@@ -13,4 +13,5 @@ enum DeviceType: string
     case Switch = 'switch';
     case WeatherForecast = 'weather_forecast';
     case ElectricityMeter = 'electricity_meter';
+    case DoorLock = 'door_lock';
 }

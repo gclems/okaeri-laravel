@@ -28,10 +28,12 @@ abstract class SlugSuffixEntityResolver implements EntityResolver
     /**
      * The device's HA slug, common to every one of its entities' ha_id, derived
      * from the entities themselves rather than reimplementing HA's slugify.
+     * Local ids are terminated by "_" so an entity named after the device alone
+     * (e.g. "lock.<slug>") still shares the full "<slug>_" prefix.
      */
     private function devicePrefix(DomoDevice $device): string
     {
-        $localIds = $this->localIds($device);
+        $localIds = array_map(fn (string $localId) => "{$localId}_", $this->localIds($device));
 
         if (count($localIds) < 2) {
             return '';

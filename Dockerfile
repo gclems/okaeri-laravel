@@ -113,8 +113,21 @@ RUN mkdir -p \
         storage \
         bootstrap/cache
 
+# Boots the application with the production dependencies only: a provider that
+# needs a require-dev package fails the build here instead of crashing in production.
+# The configuration is not cached, as it depends on the server's environment.
+RUN php artisan package:discover --ansi \
+    && php artisan event:cache \
+    && php artisan route:cache \
+    && php artisan view:cache
+
 COPY Caddyfile /etc/frankenphp/Caddyfile
 
 EXPOSE 80
+
+# The healthcheck inherited from FrankenPHP only queries Caddy, and stays healthy
+# when Laravel cannot boot. Non-HTTP services must define their own.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --start-interval=2s \
+    CMD curl -fsS -o /dev/null http://localhost/up || exit 1
 
 CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]

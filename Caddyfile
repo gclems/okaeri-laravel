@@ -1,11 +1,13 @@
 {
-    auto_https off
+	auto_https off
 }
 
 :80 {
-    root * /app/public
+	root * /app/public
 
-    encode gzip zstd
+	encode gzip zstd
 
-    php_server
+	# Classic mode: Laravel boots on every request, so no state is kept in memory.
+	# Worker mode would require laravel/octane.
+	php_server
 }
